@@ -1,0 +1,558 @@
+\documentclass[conference]{IEEEtran}
+% \IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{comment}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{cleveref}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage[backend=biber,style=numeric]{biblatex}
+\addbibresource{references.bib}
+
+\newcommand{\etal}{et~al.\ }
+\newcommand{\ie}{\textit{i.e.},\ }
+\newcommand{\eg}{e.g.,\ }
+\newcommand{\cf}{cf.\ }
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\definecolor{mGreen}{rgb}{0,0.6,0}
+\definecolor{mGray}{rgb}{0.5,0.5,0.5}
+\definecolor{mPurple}{rgb}{0.58,0,0.82}
+\definecolor{backgroundColour}{rgb}{0.95,0.95,0.92}
+\lstset{
+  %\backgroundcolor=\color{backgroundColour},
+  commentstyle=\color{mGreen},
+  keywordstyle=\color{magenta},
+  numberstyle=\tiny\color{mGray},
+  stringstyle=\color{mPurple},
+  basicstyle=\scriptsize\ttfamily,
+  breakatwhitespace=true,
+  breaklines=true,
+  captionpos=b,
+  keepspaces=true,
+  numbers=left,
+  numbersep=5pt,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  tabsize=2,
+  language=C,
+  morekeywords={u8,u16,u32,u64,i8,uni16,i32,i64,size_t,def},
+  xleftmargin=5mm, % Adjust left margin
+}
+\lstdefinelanguage{Solidity}{
+  keywords={
+    contract, function, modifier, event, enum, struct,
+    address, bool, string, mapping, public, private, internal, external,
+    payable, view, pure, returns, require, assert, emit,
+    uint, uint8, uint16, uint32, uint64, uint128, uint256,
+    int, int256
+  },
+  keywordstyle=\color{magenta}\bfseries,
+  ndkeywords={true,false},
+  ndkeywordstyle=\color{blue},
+  identifierstyle=\color{black},
+  commentstyle=\color{mGreen}\ttfamily,
+  stringstyle=\color{mPurple},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]"
+}
+
+\begin{document}
+%
+% paper title
+\title{Security in software applications \\ \bigskip  {\bf \Large Fuzzing - Project report}}
+
+\makeatletter
+\newcommand{\linebreakand}{
+  \end{@IEEEauthorhalign}
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
+
+\author{
+\IEEEauthorblockN{Lorenzo Colombini}
+\IEEEauthorblockA{
+\textit{Sapienza University of Rome}\\
+colombini.1973692@studenti.uniroma1.it}
+}
+
+% The paper headers
+\markboth{Journal of \LaTeX\ Class Files,~Vol.~14, No.~8, August~2015}%
+{Shell \MakeLowercase{\textit{et al.}}: Bare Demo of IEEEtran.cls for IEEE Journals}
+
+\maketitle
+
+\section{Introduction - Fuzzing with Echidna}
+\textbf{Fuzzing} is an automated testing technique in which a tool repeatedly executes a program with automatically generated inputs, aiming to trigger failures or violate expected properties.
+In this work we use \textbf{Echidna}~\cite{10.1145/3395363.3404366}, a property-based fuzzer for Ethereum smart contracts.
+
+With Echidna, the developer specifies \textbf{properties} (typically invariants) that must hold for all reachable contract states.
+Echidna then (i) deploys the contract in a local EVM environment, (ii) generates guided sequences of calls to public/external functions (choosing parameters automatically), and (iii) checks the declared properties after execution.
+When a property evaluates to false, Echidna outputs a concrete \textbf{counterexample}: the exact sequence of transactions and inputs that leads to the violation.
+
+In this case study, divided into three parts following the assignment handout, we define invariants that capture the intended rules of the provided tax system (e.g., marriage consistency, age constraints, tax allowance rules and pooling, and lottery-related constraints).
+Whenever Echidna finds a violation, we fix the underlying issue—either by correcting the implementation or by adding appropriate preconditions—and re-run the fuzzer to confirm that the properties hold.
+
+\section{Part 1}
+Part 1 of the assignment asks us to fix inconsistencies in marriage handling (in particular, symmetry), and to enforce additional reasonable properties. We start from the requested constraint and then extend the specification with further invariants.
+
+\subsection{Symmetric marriage}
+To ensure that marriage is symmetric, we use the invariant in \cref{lst:marriage}, which requires both ends of the relationship to agree.
+\begin{lstlisting}[language=Solidity, caption={Marriage invariant in Taxpayer.sol}, label={lst:marriage}]
+function echidna_marriage_symmetry() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        ExposedTaxpayer X = people[i];
+        address s = X.exposedSpouse();
+        if (s != address(0)) {
+            ExposedTaxpayer Y = ExposedTaxpayer(s);
+            if (Y.exposedSpouse() != address(X)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+\end{lstlisting}
+
+\subsection{Self marriage}
+A person should not be able to marry themselves; we check for violations with the invariant in \cref{lst:self_marriage}.
+\begin{lstlisting}[language=Solidity, caption={Invariant: No self-marriage}, label={lst:self_marriage}]
+function echidna_no_self_marriage() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        ExposedTaxpayer X = people[i];
+        if (X.exposedSpouse() == address(X)) {
+            return false;
+        }
+    }
+    return true;
+}
+\end{lstlisting}
+
+\subsection{Marriage is about persons}
+We must ensure that the provided spouse is a \textbf{Taxpayer} contract (and not an arbitrary address); this is captured by the invariant in \cref{lst:spouse_is_taxpayer}.
+\begin{lstlisting}[language=Solidity, caption={Invariant: Spouse is a valid Taxpayer contract}, label={lst:spouse_is_taxpayer}]
+function echidna_spouse_is_taxpayer_contract() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        ExposedTaxpayer X = people[i];
+        address s = X.exposedSpouse();
+        if (s != address(0)) {
+            bool ok = Taxpayer(s).isContract();
+            if (!ok) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+\end{lstlisting}
+
+\subsection{No underage marriage}
+A person must be \textbf{at least 18 years old} to marry; we check this property with the invariant in \cref{lst:underage_marriage}.
+\begin{lstlisting}[language=Solidity, caption={Invariant: Underage marriage forbidden}, label={lst:underage_marriage}]
+function echidna_underage_marriage_forbidden() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        ExposedTaxpayer X = people[i];
+        address s = X.exposedSpouse();
+        if (s != address(0)) {
+            ExposedTaxpayer Y = ExposedTaxpayer(s);
+            if (X.exposedAge() < 18 || Y.exposedAge() < 18) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+\end{lstlisting}
+
+\subsection{Marriage is monogamous}
+If somebody \textbf{is already married}, they \textbf{must not be married to more than one person}. We enforce this with the invariant in \cref{lst:monogamy}.
+\begin{lstlisting}[language=Solidity, caption={Invariant: Monogamy (no multiple spouses)}, label={lst:monogamy}]
+function echidna_monogamy() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        uint256 refs = 0;
+        for (uint256 j = 0; j < people.length; j++) {
+            if (people[j].exposedSpouse() == address(people[i])) {
+                refs++;
+                if (refs > 1) {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
+}
+\end{lstlisting}
+
+\subsection{Divorce without marriage}
+People should not be able to \textbf{divorce if they are not married}. We check this using the consistency invariant in \cref{lst:marriage_consistency}.
+\begin{lstlisting}[language=Solidity, caption={Invariant: Marriage consistency}, label={lst:marriage_consistency}]
+function echidna_marriage_consistency() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        ExposedTaxpayer X = people[i];
+        address s = X.exposedSpouse();
+        bool m = X.exposedIsMarried();
+        if (!m && s != address(0)) return false;
+        if (s == address(0) && m) return false;
+    }
+    return true;
+}
+\end{lstlisting}
+
+\subsection{Spouse must come from the harness pool}
+The spouse, besides being a Taxpayer, should also belong to the pool of tracked taxpayers created by the harness.
+\begin{lstlisting}[language=Solidity, caption={Invariant: Spouse must be in harness pool}, label={lst:spouse_in_pool}]
+function echidna_spouse_in_pool() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        ExposedTaxpayer X = people[i];
+        address s = X.exposedSpouse();
+        if (s != address(0)) {
+            bool found = false;
+            for (uint256 j = 0; j < people.length; j++) {
+                if (address(people[j]) == s) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return false;
+        }
+    }
+    return true;
+}
+\end{lstlisting}
+
+\subsection{No incest}
+People should not be able to \textbf{marry their parents or siblings}. We check that this is the case with \cref{lst:marriage_noincest}.
+\begin{lstlisting}[language=Solidity, caption={Invariant: Marriage without incest}, label={lst:marriage_noincest}]
+function echidna_no_incest() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        ExposedTaxpayer A = people[i];
+        address s = A.exposedSpouse();
+        if (s == address(0)) continue;
+
+        ExposedTaxpayer B = ExposedTaxpayer(s);
+        // 1. Parent-child (A married to parent)
+        if (s == A.exposedParent1() || s == A.exposedParent2()) {
+            return false;
+        }
+        // 2. Parent-child (A married to child)
+        if (
+            A == ExposedTaxpayer(B.exposedParent1()) ||
+            A == ExposedTaxpayer(B.exposedParent2())
+        ) {
+            return false;
+        }
+        // 3. Siblings (share at least one parent)
+        address A_p1 = A.exposedParent1();
+        address A_p2 = A.exposedParent2();
+        address B_p1 = B.exposedParent1();
+        address B_p2 = B.exposedParent2();
+        if (
+            (A_p1 != address(0) && (A_p1 == B_p1 || A_p1 == B_p2)) ||
+            (A_p2 != address(0) && (A_p2 == B_p1 || A_p2 == B_p2))
+        ) {
+            return false;
+        }
+    }
+    return true;
+}
+\end{lstlisting}
+
+\subsection{Fuzzing results}
+Most of our checks fail, as shown by the Echidna output in \cref{fig:echidna-fail}. This is expected: the original implementation performs almost no validation and does not maintain consistent state across both endpoints of the relationship.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{media/tests_failing.png}
+  \caption{Echidna output showing tests failed}
+  \label{fig:echidna-fail}
+\end{figure}
+
+\subsection{Fixes}
+To resolve these inconsistencies we modify the original \texttt{Taxpayer} contract. In particular, we update the marriage and divorce logic to:
+\begin{enumerate}
+\item enforce that both parties are at least 18 years old,
+\item clear the previous spouse state when a new marriage overrides an existing one,
+\item enforce symmetry by updating the other endpoint,
+\item ensure the spouse is a valid \texttt{Taxpayer} contract,
+\item prevent marriage between siblings and parents,
+\item prevent self-marriage.
+\end{enumerate}
+The fix that makes the most changes is \textbf{preventing incest}, as the constructor for the fuzzer needs to become more complex in order to still allow marriages to happen with the fix to ensure correctness. That is: the contructor of the fuzzer now pushes a \textbf{buch of families} instead of all related individuals as it was doing before.
+The final fixed implementation is shown in \cref{lst:marriage_func}.
+
+\begin{lstlisting}[language=Solidity, caption={Marriage function fix in Taxpayer.sol}, label={lst:marriage_func}]
+function marry(address new_spouse) public {
+		require(
+		    new_spouse != parent1 && new_spouse != parent2,
+		    "cannot marry parent"
+		);
+		require(
+		    Taxpayer(new_spouse).getParent1() != address(this) &&
+		    Taxpayer(new_spouse).getParent2() != address(this),
+		    "cannot marry child"
+		);
+		require(
+		    parent1 == address(0) || 
+		    (parent1 != Taxpayer(new_spouse).getParent1() &&
+		     parent1 != Taxpayer(new_spouse).getParent2()),
+		    "cannot marry sibling"
+		);
+		require(
+		    parent2 == address(0) || 
+		    (parent2 != Taxpayer(new_spouse).getParent1() &&
+		     parent2 != Taxpayer(new_spouse).getParent2()),
+		    "cannot marry sibling"
+		);
+  require(new_spouse != address(0), "invalid spouse");
+  require(new_spouse != address(this), "no self marriage");
+  require(Taxpayer(new_spouse).isContract(), "spouse must be Taxpayer");
+  require(age >= 18, "underage");
+  require(Taxpayer(new_spouse).getAge() >= 18, "spouse underage");
+  require(spouse == address(0) && !isMarried, "already married");
+  require(Taxpayer(new_spouse).getSpouse() == address(0), "spouse already married");
+
+  spouse = new_spouse;
+  isMarried = true;
+
+  Taxpayer(new_spouse).setSpouse(address(this));
+}
+
+function divorce() public {
+  address other = spouse;
+
+  spouse = address(0);
+  isMarried = false;
+
+  if (other != address(0) && Taxpayer(other).isContract()) {
+    Taxpayer(other).setSpouse(address(0));
+  }
+}
+\end{lstlisting}
+
+After re-running Echidna with the patched contract, all tests pass (\cref{fig:echidna-success}), indicating that the marriage inconsistencies have been resolved.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{media/tests_passing.png}
+  \caption{Echidna output showing everything's ok}
+  \label{fig:echidna-success}
+\end{figure}
+
+To further validate the fix, we keep the self-marriage invariant enabled and re-run Echidna. The property continues to hold, increasing confidence that the issue has been properly addressed.
+
+\section{Part 2}
+
+This part asks us to enforce two properties related to taxation. Since these rules are not fully expressed in the original contract, we implement the missing functionality and validate it through invariants.
+
+\subsection{Tax-free wage}
+
+Income becomes taxable only after the first 5000\$, after which only the exceeding part is taxed. We implement a method that returns the taxable portion of the income, shown in \cref{lst:taxableIncome}.
+
+\begin{lstlisting}[language=Solidity, caption={New function: getTaxableIncome}, label={lst:taxableIncome}]
+function getTaxableIncome() public view returns(uint) {
+	  uint inc = income;
+	  uint allow = tax_allowance;
+	  return inc > allow ? inc - allow : 0;
+}
+\end{lstlisting}
+
+We validate correctness using the two invariants in \cref{lst:taxableIncomeInv}.
+
+\begin{lstlisting}[language=Solidity, caption={Invariant: getTaxableIncome}, label={lst:taxableIncomeInv}]
+function echidna_taxable_income_threshold() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        ExposedTaxpayer X = people[i];
+        uint inc = X.exposedIncome();
+        uint allow = X.getTaxAllowance();
+        uint ti = X.getTaxableIncome();
+
+        if (ti > inc) return false; // sanity
+        if (inc <= allow) {
+            if (ti != 0) return false;
+        } else {
+            if (ti != inc - allow) return false;
+        }
+    }
+    return true;
+}
+
+function echidna_taxable_income_conservation() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        ExposedTaxpayer X = people[i];
+        uint inc = X.exposedIncome();
+        uint allow = X.getTaxAllowance();
+        uint ti = X.getTaxableIncome();
+
+        if (inc <= allow) {
+            if (ti != 0) return false;
+        } else {
+            if (ti + allow != inc) return false;
+        }
+    }
+    return true;
+}
+\end{lstlisting}
+
+Echidna confirms both properties, as shown in \cref{fig:taxableIncomeSuccess}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{media/taxableIncomeSuccess.png}
+  \caption{Echidna output showing that the taxable income is indeed ok}
+  \label{fig:taxableIncomeSuccess}
+\end{figure}
+
+\subsection{Tax-free marriages incomes}
+If a taxpayer is \textbf{married}, the tax allowance can be redistributed arbitrarily between the spouses as long as the \textbf{sum remains constant} (i.e., 10{,}000\$ in the base case). We enforce this with the invariant in \cref{lst:taxAllowancePoolPreserved}.
+
+\begin{lstlisting}[language=Solidity, caption={Invariant: Tax Allowance sum check}, label={lst:taxAllowancePoolPreserved}]
+function echidna_pool_sum_conserved() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        ExposedTaxpayer A = people[i];
+        address s = A.exposedSpouse();
+        if (s == address(0)) continue;
+
+        ExposedTaxpayer B = ExposedTaxpayer(s);
+        if (address(A) > address(B)) continue;
+
+        uint256 sum = A.getTaxAllowance() + B.getTaxAllowance();
+        uint256 expected = base(A) + base(B);
+        if (sum != expected) return false;
+    }
+    return true;
+}
+\end{lstlisting}
+
+A second issue arises on divorce: once spouses separate, each taxpayer should return to their default tax allowance. We check this behavior with \cref{lst:taxAllowanceReset}.
+
+\begin{lstlisting}[language=Solidity, caption={Invariant: Tax Allowance reset on single}, label={lst:taxAllowanceReset}]
+function echidna_check_allowance_single() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        ExposedTaxpayer A = people[i];
+        if (A.exposedSpouse() == address(0)) {
+            uint256 expected = 5000;
+            if (A.getTaxAllowance() != expected) return false;
+        }
+    }
+    return true;
+}
+\end{lstlisting}
+
+Both checks fail in the original contract (see \cref{fig:taxAllowancePreservationFail}). The root cause is that allowance transfers are performed without any validation: a spouse can transfer more allowance than they possess, and divorce does not restore defaults.
+The buggy transfer function is shown in \cref{lst:taxAllowanceTransferBugged}.
+
+\begin{lstlisting}[language=Solidity, caption={Bug: Transfer allowance does not check anything}, label={lst:taxAllowanceTransferBugged}]
+function transferAllowance(uint change) public {
+    tax_allowance = tax_allowance - change;
+    Taxpayer sp = Taxpayer(address(spouse));
+    sp.setTaxAllowance(sp.getTaxAllowance()+change);
+}
+\end{lstlisting}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{media/taxAllowancePreservationFail.png}
+  \caption{Echidna output showing that both of our invariants fail}
+  \label{fig:taxAllowancePreservationFail}
+\end{figure}
+
+To fix these issues we update the implementation to:
+\begin{enumerate}
+\item constrain transfers to married couples and ensure the transferred amount does not exceed the available allowance,
+\item reset each taxpayer's allowance to the default value upon divorce.
+\end{enumerate}
+
+The fixed transfer logic is shown in \cref{lst:taxAllowanceTransferFixed}, and the divorce reset is shown in \cref{lst:taxAllowanceTransferReset}.
+
+\begin{lstlisting}[language=Solidity, caption={Fix: Only a married couple can transfer allowance and only their remaining amount}, label={lst:taxAllowanceTransferFixed}]
+function transferAllowance(uint change) public {
+    require(isMarried && spouse != address(0), "not married");
+    require(change <= tax_allowance, "insufficient allowance");
+    tax_allowance -= change;
+    Taxpayer(spouse)._setTaxAllowanceFromSpouse(
+        Taxpayer(spouse).getTaxAllowance() + change
+    );
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=Solidity, caption={Fix: On divorce the allowance gets reset}, label={lst:taxAllowanceTransferReset}]
+function divorce() public {
+  address other = spouse;
+  spouse = address(0);
+  isMarried = false;
+  resetTaxAllowance();
+  // enforce symmetric divorce if the other is a Taxpayer contract
+  if (other != address(0) && Taxpayer(other).isContract()) {
+    Taxpayer(other).setSpouse(address(0));
+    Taxpayer(other).resetTaxAllowance();
+  }
+}
+\end{lstlisting}
+
+\section{Part 3}
+We are asked to enforce a new policy established by the government, that is: \textbf{people over 65 get tax allowance raised}. To ensure we are doing well with the previous about wage being split evenly we need that taken into account now, we can make sure this new law is enforced with \cref{lst:taxAllowanceElder}
+
+\begin{lstlisting}[language=Solidity, caption={Invariant: People over 65 have their tax allowance set right, either in marriage or single}, label={lst:taxAllowanceElder}]
+function echidna_single_allowance_is_age_default() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        ExposedTaxpayer A = people[i];
+        if (A.exposedSpouse() == address(0)) {
+            uint256 expected = base(A);
+            if (A.getTaxAllowance() != expected) return false;
+        }
+    }
+    return true;
+}
+
+function echidna_married_pool_sum_is_age_default_sum() public view returns (bool) {
+    for (uint256 i = 0; i < people.length; i++) {
+        ExposedTaxpayer A = people[i];
+        address s = A.exposedSpouse();
+        if (s == address(0)) continue;
+        ExposedTaxpayer B = ExposedTaxpayer(s);
+        if (address(A) > address(B)) continue;
+        uint256 expected = base(A) + base(B);
+        uint256 sum = A.getTaxAllowance() + B.getTaxAllowance();
+        if (sum != expected) return false;
+    }
+    return true;
+}
+\end{lstlisting}
+
+Both of our invariants fail as we \textbf{don't currently make updates} on allowance when people turn 65 as shown in \cref{fig:taxAllowanceElderFail}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{media/taxAllowanceElderFail.png}
+  \caption{Echidna output showing that both of our invariants fail}
+  \label{fig:taxAllowanceElderFail}
+\end{figure}
+
+We can fix this bug by adding an update on taxAllowance when people turn 65 as in \cref{lst:taxAllowanceElderFix} and resetting at the correct value when they divorce.
+
+\begin{lstlisting}[language=Solidity, caption={Fix: On birthday allowance gets raised}, label={lst:taxAllowanceElderFix}]
+function haveBirthday() public {
+ age++;
+ if (age == 65){
+		tax_allowance += 2000;
+ }
+}
+\end{lstlisting}
+
+
+
+\section{Bibliography}
+\printbibliography
+
+\end{document}

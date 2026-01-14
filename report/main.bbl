@@ -1,0 +1,90 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nty/global//global/global/global}
+    \entry{10.1145/3395363.3404366}{inproceedings}{}{}
+      \name{author}{5}{}{%
+        {{hash=b3a8378ac059607babf9689a21d1450d}{%
+           family={Grieco},
+           familyi={G\bibinitperiod},
+           given={Gustavo},
+           giveni={G\bibinitperiod}}}%
+        {{hash=fe576f65138f8d2c7291eec5524e9663}{%
+           family={Song},
+           familyi={S\bibinitperiod},
+           given={Will},
+           giveni={W\bibinitperiod}}}%
+        {{hash=6d64c99fba7b2ae7200b505c24cf7124}{%
+           family={Cygan},
+           familyi={C\bibinitperiod},
+           given={Artur},
+           giveni={A\bibinitperiod}}}%
+        {{hash=ecc2ade2644763eec7905959277afe35}{%
+           family={Feist},
+           familyi={F\bibinitperiod},
+           given={Josselin},
+           giveni={J\bibinitperiod}}}%
+        {{hash=d67052ec4bf728983bc814cf0d0a5b1c}{%
+           family={Groce},
+           familyi={G\bibinitperiod},
+           given={Alex},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Virtual Event, USA}%
+      }
+      \list{publisher}{1}{%
+        {Association for Computing Machinery}%
+      }
+      \strng{namehash}{5e5c884e5f6912b16a4204da310d2ae2}
+      \strng{fullhash}{94fd95d407062ee3812ac5225364d1a5}
+      \strng{fullhashraw}{94fd95d407062ee3812ac5225364d1a5}
+      \strng{bibnamehash}{5e5c884e5f6912b16a4204da310d2ae2}
+      \strng{authorbibnamehash}{5e5c884e5f6912b16a4204da310d2ae2}
+      \strng{authornamehash}{5e5c884e5f6912b16a4204da310d2ae2}
+      \strng{authorfullhash}{94fd95d407062ee3812ac5225364d1a5}
+      \strng{authorfullhashraw}{94fd95d407062ee3812ac5225364d1a5}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{Ethereum smart contracts---autonomous programs that run on a blockchain---often control transactions of financial and intellectual property. Because of the critical role they play, smart contracts need complete, comprehensive, and effective test generation. This paper introduces an open-source smart contract fuzzer called Echidna that makes it easy to automatically generate tests to detect violations in assertions and custom properties. Echidna is easy to install and does not require a complex configuration or deployment of contracts to a local blockchain. It offers responsive feedback, captures many property violations, and its default settings are calibrated based on experimental data. To date, Echidna has been used in more than 10 large paid security audits, and feedback from those audits has driven the features and user experience of Echidna, both in terms of practical usability (e.g., smart contract frameworks like Truffle and Embark) and test generation strategies. Echidna aims to be good at finding real bugs in smart contracts, with minimal user effort and maximal speed.}
+      \field{booktitle}{Proceedings of the 29th ACM SIGSOFT International Symposium on Software Testing and Analysis}
+      \field{isbn}{9781450380089}
+      \field{series}{ISSTA 2020}
+      \field{title}{Echidna: effective, usable, and fast fuzzing for smart contracts}
+      \field{year}{2020}
+      \field{pages}{557\bibrangedash 560}
+      \range{pages}{4}
+      \verb{doi}
+      \verb 10.1145/3395363.3404366
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/3395363.3404366
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/3395363.3404366
+      \endverb
+      \keyw{test generation,smart contracts,fuzzing}
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

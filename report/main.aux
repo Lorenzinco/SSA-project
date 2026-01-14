@@ -1,0 +1,93 @@
+\relax 
+\abx@aux@refcontext{nty/global//global/global/global}
+\abx@aux@cite{0}{10.1145/3395363.3404366}
+\abx@aux@segm{0}{0}{10.1145/3395363.3404366}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction - Fuzzing with Echidna}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Part 1}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Symmetric marriage}{1}{}\protected@file@percent }
+\newlabel{lst:marriage}{{1}{1}}
+\newlabel{lst:marriage@cref}{{[listing][1][]1}{[1][1][]1}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}Marriage invariant in Taxpayer.sol}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Self marriage}{1}{}\protected@file@percent }
+\newlabel{lst:self_marriage}{{2}{1}}
+\newlabel{lst:self_marriage@cref}{{[listing][2][]2}{[1][1][]1}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2}Invariant: No self-marriage}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Marriage is about persons}{1}{}\protected@file@percent }
+\newlabel{lst:spouse_is_taxpayer}{{3}{1}}
+\newlabel{lst:spouse_is_taxpayer@cref}{{[listing][3][]3}{[1][1][]1}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {3}Invariant: Spouse is a valid Taxpayer contract}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-D}}No underage marriage}{1}{}\protected@file@percent }
+\newlabel{lst:underage_marriage}{{4}{1}}
+\newlabel{lst:underage_marriage@cref}{{[listing][4][]4}{[1][1][]1}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4}Invariant: Underage marriage forbidden}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-E}}Marriage is monogamous}{2}{}\protected@file@percent }
+\newlabel{lst:monogamy}{{5}{2}}
+\newlabel{lst:monogamy@cref}{{[listing][5][]5}{[1][2][]2}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5}Invariant: Monogamy (no multiple spouses)}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-F}}Divorce without marriage}{2}{}\protected@file@percent }
+\newlabel{lst:marriage_consistency}{{6}{2}}
+\newlabel{lst:marriage_consistency@cref}{{[listing][6][]6}{[1][2][]2}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6}Invariant: Marriage consistency}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-G}}Spouse must come from the harness pool}{2}{}\protected@file@percent }
+\newlabel{lst:spouse_in_pool}{{7}{2}}
+\newlabel{lst:spouse_in_pool@cref}{{[listing][7][]7}{[1][2][]2}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7}Invariant: Spouse must be in harness pool}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-H}}No incest}{2}{}\protected@file@percent }
+\newlabel{lst:marriage_noincest}{{8}{2}}
+\newlabel{lst:marriage_noincest@cref}{{[listing][8][]8}{[1][2][]2}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8}Invariant: Marriage without incest}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-I}}Fuzzing results}{2}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Echidna output showing tests failed}}{2}{}\protected@file@percent }
+\newlabel{fig:echidna-fail}{{1}{2}}
+\newlabel{fig:echidna-fail@cref}{{[figure][1][]1}{[1][2][]2}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-J}}Fixes}{3}{}\protected@file@percent }
+\newlabel{lst:marriage_func}{{9}{3}}
+\newlabel{lst:marriage_func@cref}{{[listing][9][]9}{[1][3][]3}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {9}Marriage function fix in Taxpayer.sol}{3}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Echidna output showing everything's ok}}{3}{}\protected@file@percent }
+\newlabel{fig:echidna-success}{{2}{3}}
+\newlabel{fig:echidna-success@cref}{{[figure][2][]2}{[1][3][]3}}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Part 2}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Tax-free wage}{3}{}\protected@file@percent }
+\newlabel{lst:taxableIncome}{{10}{3}}
+\newlabel{lst:taxableIncome@cref}{{[listing][10][]10}{[1][3][]3}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {10}New function: getTaxableIncome}{3}{}\protected@file@percent }
+\newlabel{lst:taxableIncomeInv}{{11}{3}}
+\newlabel{lst:taxableIncomeInv@cref}{{[listing][11][]11}{[1][3][]3}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {11}Invariant: getTaxableIncome}{3}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Echidna output showing that the taxable income is indeed ok}}{4}{}\protected@file@percent }
+\newlabel{fig:taxableIncomeSuccess}{{3}{4}}
+\newlabel{fig:taxableIncomeSuccess@cref}{{[figure][3][]3}{[1][4][]4}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Tax-free marriages incomes}{4}{}\protected@file@percent }
+\newlabel{lst:taxAllowancePoolPreserved}{{12}{4}}
+\newlabel{lst:taxAllowancePoolPreserved@cref}{{[listing][12][]12}{[1][4][]4}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {12}Invariant: Tax Allowance sum check}{4}{}\protected@file@percent }
+\newlabel{lst:taxAllowanceReset}{{13}{4}}
+\newlabel{lst:taxAllowanceReset@cref}{{[listing][13][]13}{[1][4][]4}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {13}Invariant: Tax Allowance reset on single}{4}{}\protected@file@percent }
+\newlabel{lst:taxAllowanceTransferBugged}{{14}{4}}
+\newlabel{lst:taxAllowanceTransferBugged@cref}{{[listing][14][]14}{[1][4][]4}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {14}Bug: Transfer allowance does not check anything}{4}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Echidna output showing that both of our invariants fail}}{4}{}\protected@file@percent }
+\newlabel{fig:taxAllowancePreservationFail}{{4}{4}}
+\newlabel{fig:taxAllowancePreservationFail@cref}{{[figure][4][]4}{[1][4][]4}}
+\newlabel{lst:taxAllowanceTransferFixed}{{15}{4}}
+\newlabel{lst:taxAllowanceTransferFixed@cref}{{[listing][15][]15}{[1][4][]4}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {15}Fix: Only a married couple can transfer allowance and only their remaining amount}{4}{}\protected@file@percent }
+\newlabel{lst:taxAllowanceTransferReset}{{16}{5}}
+\newlabel{lst:taxAllowanceTransferReset@cref}{{[listing][16][]16}{[1][4][]5}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {16}Fix: On divorce the allowance gets reset}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Part 3}{5}{}\protected@file@percent }
+\newlabel{lst:taxAllowanceElder}{{17}{5}}
+\newlabel{lst:taxAllowanceElder@cref}{{[listing][17][]17}{[1][5][]5}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {17}Invariant: People over 65 have their tax allowance set right, either in marriage or single}{5}{}\protected@file@percent }
+\newlabel{lst:taxAllowanceElderFix}{{18}{5}}
+\newlabel{lst:taxAllowanceElderFix@cref}{{[listing][18][]18}{[1][5][]5}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {18}Fix: On birthday allowance gets raised}{5}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Echidna output showing that both of our invariants fail}}{5}{}\protected@file@percent }
+\newlabel{fig:taxAllowanceElderFail}{{5}{5}}
+\newlabel{fig:taxAllowanceElderFail@cref}{{[figure][5][]5}{[1][5][]5}}
+\@writefile{toc}{\contentsline {section}{\numberline {V}Bibliography}{5}{}\protected@file@percent }
+\abx@aux@read@bbl@mdfivesum{CB0011873ED923132E2E7256142A5709}
+\abx@aux@defaultrefcontext{0}{10.1145/3395363.3404366}{nty/global//global/global/global}
+\gdef \@abspage@last{5}
